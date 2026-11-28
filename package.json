@@ -4,9 +4,11 @@
     "description": "Анимационный движок для RPG roguelike",
     "type": "commonjs",
     "scripts": {
-      "test": "node tests/harness.js",
-      "start": "node test/run.js"
+        "test": "node tests/visual.js",
+        "start": "node test/run.js"
     },
-    "license": "MIT"
-  }
-  
+    "license": "MIT",
+    "dependencies": {
+        "canvas": "^3.2.3"
+    }
+}

@@ -40,12 +40,14 @@ class Animation {
    * @param opts.loops  зацикливать ли
    * @param opts.events [{ frame: 2, name: "hitFrame" }] — событие срабатывает, когда кадр N впервые показан
    */
-  constructor(name, { frameIndices, frameDuration, loops = true, events = [] }) {
+   constructor(name, { frameIndices, frameDuration, loops = true, events = [], directional = false, framesPerDir = 1 }) {
     this.name = name;
     this.frames = frameIndices.map(i => (i instanceof Frame ? i : new Frame(i)));
     this.frameDuration = frameDuration;
     this.loops = loops;
     this.events = events;
+    this.directional = directional;   // анимация размножена на 8 направлений?
+    this.framesPerDir = framesPerDir; // кадров в одной строке-направлении
   }
 
   get duration() {

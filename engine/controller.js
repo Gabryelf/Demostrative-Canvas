@@ -7,7 +7,7 @@ class AnimationController {
    * @param defaultState что играть по умолчанию
    * @param onEvent (name, controller) — событие кадра (шаг, удар, звук)
    */
-  constructor(animations, { defaultState = "idle", onEvent = null } = {}) {
+   constructor(animations, { defaultState = "idle", onEvent = null } = {}) {
     this.animations = animations;
     this.defaultState = defaultState;
     this.onEvent = onEvent;
@@ -20,17 +20,27 @@ class AnimationController {
     this.queued = null;     // анимация, которую играем после текущей
     this.onEnd = null;      // колбэк конца одноразовой анимации
     this._transition = { type: "none" }; // {"none"|"cut"|"fade", t, dur}
+
+    this.facing = 0;
   }
 
   get anim() { return this.animations[this.state]; }
   get done() { return !this.anim.loops && this.time >= this.anim.duration; }
 
-  /** Расчётный индекс кадра и локальные оффсеты. */
+  setFacing(dir) {
+    this.facing = ((dir % 8) + 8) % 8;
+  }
+
+  /** Расчётный кадр с учётом направления. */
   get frame() {
     const a = this.anim;
     let i = Math.floor(this.time / a.frameDuration);
     i = Math.min(i, a.frames.length - 1);
-    return a.frames[i];
+    const f = a.frames[i];
+    const index = a.directional
+      ? this.facing * a.framesPerDir + f.index
+      : f.index;
+    return { index, dx: f.dx, dy: f.dy };
   }
 
   /**
