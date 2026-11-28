@@ -24,7 +24,10 @@ class Effect {
 }
 
 class EffectSystem {
-  constructor() { this.effects = []; }
+  constructor() {
+    this.effects = [];
+    this.particles = new ParticleSystem()
+  }
 
   spawn(effect) { this.effects.push(effect); return effect; }
 
@@ -73,6 +76,55 @@ class EffectSystem {
     }));
     return characterView;
   }
+
+  /** Выброс частиц в точке (кровь, искры). dir — направление удара в радианах. */
+  spark(x, y, opts = {}) {
+    this.particles.burst(x, y, opts);
+  }
+
+
 }
 
-module.exports = { Effect, EffectSystem };
+class ParticleSystem {
+  constructor() { this.parts = []; }
+
+  burst(x, y, { count = 14, speed = 110, life = 0.45, colors = ["#ffffff"],
+    size = 3, gravity = 220, spread = Math.PI * 2, dir = 0 } = {}) {
+    for (let i = 0; i < count; i++) {
+      // веся частиц вокруг dir или во все стороны
+      const a = dir + (Math.random() - 0.5) * spread;
+      const v = speed * (0.5 + Math.random() * 0.7);
+      this.parts.push({
+        x, y,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: life * (0.7 + Math.random() * 0.6), t: 0,
+        color: colors[(Math.random() * colors.length) | 0],
+        size: size * (0.6 + Math.random() * 0.8),
+        gravity,
+      });
+    }
+  }
+
+  update(dt) {
+    for (const p of this.parts) {
+      p.t += dt;
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    this.parts = this.parts.filter(p => p.t < p.life);
+  }
+
+  draw(ctx) {
+    for (const p of this.parts) {
+      const k = 1 - p.t / p.life;
+      ctx.globalAlpha = k;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+
+module.exports = { Effect, EffectSystem, ParticleSystem };

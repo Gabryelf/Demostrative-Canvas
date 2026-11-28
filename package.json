@@ -4,7 +4,7 @@
     "description": "Анимационный движок для RPG roguelike",
     "type": "commonjs",
     "scripts": {
-        "test": "node tests/visual.js",
+        "test": "node tests/scene.js",
         "start": "node test/run.js"
     },
     "license": "MIT",

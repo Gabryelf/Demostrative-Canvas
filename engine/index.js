@@ -7,4 +7,8 @@ module.exports = {
   AnimationController: require("./controller").AnimationController,
   CharacterView: require("./character").CharacterView,
   EffectSystem: require("./effects").EffectSystem,
+  ParticleSystem: require("./effects").ParticleSystem,
+  CanvasRenderer: require("./renderer").CanvasRenderer,
+  Camera: require("./renderer").Camera,
+  Scene: require("./scene").Scene,
 };
