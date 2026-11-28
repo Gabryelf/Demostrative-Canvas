@@ -1,27 +1,12 @@
 {
-    "name": "canvas-playground",
+    "name": "my-roguelike",
     "version": "1.0.0",
-    "description": "Коллекция демонстрационных проектов на Canvas 2D",
-    "main": "src/main.js",
+    "description": "Анимационный движок для RPG roguelike",
+    "type": "commonjs",
     "scripts": {
-      "test": "echo \"Error: no test specified\" && exit 1"
+      "test": "node tests/harness.js",
+      "start": "node test/run.js"
     },
-    "repository": {
-      "type": "git",
-      "url": "git+https://github.com/Gabryelf/Demostrative-Canvas.git"
-    },
-    "keywords": [
-      "canvas",
-      "2d",
-      "animation",
-      "game",
-      "demo",
-      "javascript"
-    ],
-    "author": "Gabryelf",
-    "license": "MIT",
-    "bugs": {
-      "url": "https://github.com/Gabryelf/Demostrative-Canvas/issues"
-    },
-    "homepage": "https://github.com/Gabryelf/Demostrative-Canvas#readme"
+    "license": "MIT"
   }
+  
