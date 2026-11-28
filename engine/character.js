@@ -76,16 +76,11 @@ class CharacterView {
         .filter(l => l.ctrl.alpha > 0)
         .map(l => {
           const f = l.ctrl.frame;
-          const r = l.sheet.frameRect(f.index);
-          return {
-            id: l.id,
-            sheet: l.sheet,
-            rect: r,
-            dx: l.offsetX + f.dx,
-            dy: l.offsetY + f.dy,
-            alpha: l.ctrl.alpha,
-          };
+          const sheet = l.ctrl.anim.sheet || l.sheet; // ← приоритет у анимации
+          const r = sheet.frameRect(f.index);
+          return { id: l.id, sheet, rect: r, dx: l.offsetX + f.dx, dy: l.offsetY + f.dy, alpha: l.ctrl.alpha };
         }),
+
     };
   }
 }

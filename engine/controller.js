@@ -2,12 +2,7 @@
 "use strict";
 
 class AnimationController {
-  /**
-   * @param animations  { имя: Animation }
-   * @param defaultState что играть по умолчанию
-   * @param onEvent (name, controller) — событие кадра (шаг, удар, звук)
-   */
-   constructor(animations, { defaultState = "idle", onEvent = null } = {}) {
+  constructor(animations, { defaultState = "idle", onEvent = null } = {}) {
     this.animations = animations;
     this.defaultState = defaultState;
     this.onEvent = onEvent;
@@ -15,41 +10,35 @@ class AnimationController {
     this.state = defaultState;
     this.time = 0;          // время внутри текущей анимации
     this.speed = 1;         // множитель скорости
-    this.alpha = 1;         // прозрачность (для появления/смерти)
-    this.firedEvents = new Set(); // события, сработавшие в текущем цикле
-    this.queued = null;     // анимация, которую играем после текущей
-    this.onEnd = null;      // колбэк конца одноразовой анимации
-    this._transition = { type: "none" }; // {"none"|"cut"|"fade", t, dur}
-
-    this.facing = 0;
+    this.alpha = 1;         // прозрачность (переходы)
+    this.facing = 0;        // 0..7
+    this.firedEvents = new Set();
+    this.queued = null;
+    this.onEnd = null;
+    this._transition = { type: "none" };
   }
 
   get anim() { return this.animations[this.state]; }
   get done() { return !this.anim.loops && this.time >= this.anim.duration; }
 
-  setFacing(dir) {
-    this.facing = ((dir % 8) + 8) % 8;
-  }
-
-  /** Расчётный кадр с учётом направления. */
+  /** Расчётный кадр с учётом направления и карты строк. */
   get frame() {
     const a = this.anim;
     let i = Math.floor(this.time / a.frameDuration);
-    i = Math.min(i, a.frames.length - 1);
+    i = Math.max(0, Math.min(i, a.frames.length - 1));
     const f = a.frames[i];
-    const index = a.directional
-      ? this.facing * a.framesPerDir + f.index
-      : f.index;
-    return { index, dx: f.dx, dy: f.dy };
+    if (!a.directional) return { index: f.index, dx: f.dx, dy: f.dy };
+    const row = a.rowMap ? a.rowMap[this.facing] : this.facing;
+    return { index: row * a.framesPerDir + f.index, dx: f.dx, dy: f.dy };
   }
 
   /**
    * Запустить состояние.
-   * mode: "cut" — мгновенно, "fade" — ввести с плавной прозрачностью (dur сек)
+   * mode: "cut" — мгновенно, "fade" — с плавным проявлением.
    */
   play(name, { speed = 1, mode = "cut", fadeDur = 0.15, queue = false } = {}) {
     if (queue) { this.queued = { name, speed }; return; }
-    if (this.state === name && this.anim.loops) return; // не дёргаем idle зря
+    if (this.state === name && this.anim.loops) return;
 
     this.state = name;
     this.time = 0;
@@ -60,16 +49,19 @@ class AnimationController {
     this._transition = mode === "fade" ? { type: "fade", t: 0, dur: fadeDur } : { type: "none" };
   }
 
-  /** Одноразовая анимация с возвратом: attack -> back к idle (или что скажете). */
+  /** Одноразовая анимация с возвратом к базовой. */
   playOnce(name, { speed = 1, backTo = this.defaultState } = {}) {
     this.play(name, { speed });
     this.onEnd = () => this.play(backTo);
   }
 
-  update(dt) {
-    if (this.done && !this.queued) return; // замерли на последнем кадре
+  setFacing(dir) {
+    this.facing = ((dir % 8) + 8) % 8;
+  }
 
-    // затухание/проявление перехода
+  update(dt) {
+    if (this.done && !this.queued) return;
+
     const tr = this._transition;
     if (tr.type === "fade") {
       tr.t = Math.min(tr.t + dt, tr.dur);
@@ -79,10 +71,8 @@ class AnimationController {
     const prevTime = this.time;
     this.time += dt * this.speed;
 
-    // события: от prevTime до this.time
     this._fireEvents(prevTime, this.time);
 
-    // конец анимации
     if (this.time >= this.anim.duration) {
       if (this.anim.loops) {
         this.time %= this.anim.duration;

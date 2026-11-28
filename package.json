@@ -5,10 +5,15 @@
     "type": "commonjs",
     "scripts": {
         "test": "node tests/scene.js",
-        "start": "node test/run.js"
+        "start": "node test/run.js",
+        "build:web": "esbuild web/main.js --bundle --outfile=public/bundle.js --external:canvas",
+        "web": "npm run build:web && node server.js"
     },
     "license": "MIT",
     "dependencies": {
         "canvas": "^3.2.3"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.2"
     }
 }
